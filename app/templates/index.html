@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} · 전체 음식점{% endblock %}
+
+{% block content %}
+<h1 class="page-title">맛집 목록</h1>
+
+{% if kakao_js_key %}
+  <div id="map" class="map map-list"></div>
+{% else %}
+  <div class="map-warning">
+    ⚠️ <code>KAKAO_JS_KEY</code> 가 설정되지 않아 지도를 표시할 수 없습니다.
+    <code>.env</code> 에 카카오 JavaScript 키를 넣으면 지도가 나타납니다.
+  </div>
+{% endif %}
+
+<ul class="restaurant-list">
+  {% for r in restaurants %}
+  <li class="card">
+    <a href="/restaurants/{{ r.id }}" class="card-link">
+      <div class="card-head">
+        <span class="card-name">{{ r.name }}</span>
+        <span class="card-rating">
+          {% if r.avg_rating %}★ {{ r.avg_rating }}{% else %}리뷰 없음{% endif %}
+          <small>({{ r.review_count }})</small>
+        </span>
+      </div>
+      <div class="card-cat">{{ r.category }}</div>
+      <div class="card-addr">{{ r.road_address or r.address }}</div>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+{% block scripts %}
+{% if kakao_js_key %}
+<script src="//dapi.kakao.com/v2/maps/sdk.js?appkey={{ kakao_js_key }}&libraries=services&autoload=false"></script>
+<script>
+  const MARKERS = {{ markers_json | safe }};
+  kakao.maps.load(function () {
+    const container = document.getElementById('map');
+    const map = new kakao.maps.Map(container, {
+      center: new kakao.maps.LatLng(37.5665, 126.9780), // 서울시청 기본 중심
+      level: 8
+    });
+    const bounds = new kakao.maps.LatLngBounds();
+    const geocoder = new kakao.maps.services.Geocoder();
+
+    function addMarker(m, lat, lng) {
+      const pos = new kakao.maps.LatLng(lat, lng);
+      const marker = new kakao.maps.Marker({ map: map, position: pos });
+      const iw = new kakao.maps.InfoWindow({
+        content: '<div class="iw"><a href="/restaurants/' + m.id + '">' + m.name + '</a><br><small>' + m.category + '</small></div>'
+      });
+      kakao.maps.event.addListener(marker, 'mouseover', function () { iw.open(map, marker); });
+      kakao.maps.event.addListener(marker, 'mouseout', function () { iw.close(); });
+      kakao.maps.event.addListener(marker, 'click', function () { location.href = '/restaurants/' + m.id; });
+      bounds.extend(pos);
+      map.setBounds(bounds);
+    }
+
+    MARKERS.forEach(function (m) {
+      if (m.lat && m.lng) {
+        addMarker(m, m.lat, m.lng);
+      } else {
+        // 좌표가 없으면 주소로 지오코딩 (services 라이브러리)
+        geocoder.addressSearch(m.address, function (result, status) {
+          if (status === kakao.maps.services.Status.OK) {
+            addMarker(m, parseFloat(result[0].y), parseFloat(result[0].x));
+          }
+        });
+      }
+    });
+  });
+</script>
+{% endif %}
+{% endblock %}

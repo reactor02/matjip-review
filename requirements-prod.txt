@@ -1,0 +1,3 @@
+# 프로덕션 전용 (Docker/NCP). 핵심 + PostgreSQL 드라이버
+-r requirements.txt
+psycopg[binary]>=3.2

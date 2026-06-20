@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}{{ r.name }} · {{ app_name }}{% endblock %}
+
+{% block content %}
+<a href="/" class="back-link">← 목록으로</a>
+
+<section class="detail-head">
+  <h1 class="page-title">{{ r.name }}</h1>
+  <div class="detail-meta">
+    <span class="badge">{{ r.category }}</span>
+    <span class="rating-big">
+      {% if r.avg_rating %}★ {{ r.avg_rating }} / 5{% else %}아직 리뷰 없음{% endif %}
+      <small>(리뷰 {{ r.review_count }}개)</small>
+    </span>
+  </div>
+  <p class="detail-desc">{{ r.description }}</p>
+  <dl class="detail-info">
+    <dt>주소</dt><dd>{{ r.road_address or r.address }}</dd>
+    <dt>전화</dt><dd>{{ r.phone or "-" }}</dd>
+  </dl>
+</section>
+
+{% if kakao_js_key %}
+  <div id="map" class="map map-detail"></div>
+{% else %}
+  <div class="map-warning">
+    ⚠️ <code>KAKAO_JS_KEY</code> 미설정 — 지도를 표시하려면 환경변수를 넣어주세요.
+  </div>
+{% endif %}
+
+<section class="reviews">
+  <h2>리뷰</h2>
+  <form class="review-form" method="post" action="/restaurants/{{ r.id }}/reviews">
+    <div class="form-row">
+      <input type="text" name="author" placeholder="닉네임 (선택)" maxlength="80">
+      <select name="rating" required>
+        <option value="5">★★★★★ (5)</option>
+        <option value="4">★★★★ (4)</option>
+        <option value="3">★★★ (3)</option>
+        <option value="2">★★ (2)</option>
+        <option value="1">★ (1)</option>
+      </select>
+    </div>
+    <textarea name="content" placeholder="리뷰를 남겨주세요" required maxlength="2000"></textarea>
+    <button type="submit">리뷰 등록</button>
+  </form>
+
+  <ul class="review-list">
+    {% for rv in reviews %}
+    <li class="review-item">
+      <div class="review-top">
+        <span class="review-author">{{ rv.author }}</span>
+        <span class="review-stars">{{ "★" * rv.rating }}{{ "☆" * (5 - rv.rating) }}</span>
+      </div>
+      <p class="review-content">{{ rv.content }}</p>
+    </li>
+    {% else %}
+    <li class="review-empty">첫 리뷰를 남겨보세요!</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if kakao_js_key %}
+<script src="//dapi.kakao.com/v2/maps/sdk.js?appkey={{ kakao_js_key }}&libraries=services&autoload=false"></script>
+<script>
+  kakao.maps.load(function () {
+    const container = document.getElementById('map');
+    const map = new kakao.maps.Map(container, {
+      center: new kakao.maps.LatLng(37.5665, 126.9780),
+      level: 4
+    });
+
+    function place(lat, lng) {
+      const pos = new kakao.maps.LatLng(lat, lng);
+      map.setCenter(pos);
+      const marker = new kakao.maps.Marker({ map: map, position: pos });
+      const iw = new kakao.maps.InfoWindow({
+        content: '<div class="iw">{{ r.name }}</div>'
+      });
+      iw.open(map, marker);
+    }
+
+    {% if r.latitude and r.longitude %}
+      place({{ r.latitude }}, {{ r.longitude }});
+    {% else %}
+      new kakao.maps.services.Geocoder().addressSearch(
+        {{ (r.road_address or r.address) | tojson }},
+        function (result, status) {
+          if (status === kakao.maps.services.Status.OK) {
+            place(parseFloat(result[0].y), parseFloat(result[0].x));
+          }
+        }
+      );
+    {% endif %}
+  });
+</script>
+{% endif %}
+{% endblock %}

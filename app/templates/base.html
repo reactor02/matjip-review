@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a href="/" class="logo">🍜 {{ app_name }}</a>
+    <a href="/docs" class="api-link" target="_blank">API 문서</a>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    테스트용 데모 · FastAPI + 카카오맵 · 음식점 4곳 시드
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

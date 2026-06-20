@@ -1,0 +1,130 @@
+:root {
+  --bg: #fafaf8;
+  --card: #ffffff;
+  --line: #e7e5e0;
+  --text: #2b2b2b;
+  --muted: #8a8a85;
+  --accent: #e8590c;
+  --star: #f59f00;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Malgun Gothic", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.logo { font-size: 20px; font-weight: 700; text-decoration: none; color: var(--text); }
+.api-link { font-size: 13px; color: var(--muted); text-decoration: none; }
+.api-link:hover { color: var(--accent); }
+
+.container { max-width: 840px; margin: 0 auto; padding: 24px 20px 60px; }
+.page-title { font-size: 24px; margin: 4px 0 18px; }
+
+.map { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+.map-list { height: 360px; margin-bottom: 24px; }
+.map-detail { height: 300px; margin: 20px 0; }
+
+.map-warning {
+  background: #fff4e6;
+  border: 1px solid #ffd8a8;
+  color: #9c4221;
+  padding: 14px 16px;
+  border-radius: 10px;
+  margin-bottom: 24px;
+  font-size: 14px;
+}
+.map-warning code { background: #ffe8cc; padding: 1px 5px; border-radius: 4px; }
+
+.restaurant-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition: box-shadow .15s, transform .15s;
+}
+.card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.06); transform: translateY(-1px); }
+.card-link { display: block; padding: 16px 18px; text-decoration: none; color: inherit; }
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.card-name { font-size: 18px; font-weight: 700; }
+.card-rating { color: var(--star); font-weight: 600; white-space: nowrap; }
+.card-rating small { color: var(--muted); font-weight: 400; }
+.card-cat { color: var(--accent); font-size: 13px; margin-top: 2px; }
+.card-addr { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+.back-link { color: var(--muted); text-decoration: none; font-size: 14px; }
+.back-link:hover { color: var(--accent); }
+
+.detail-head { margin-top: 12px; }
+.detail-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.badge { background: #fff0e6; color: var(--accent); padding: 3px 10px; border-radius: 999px; font-size: 13px; }
+.rating-big { color: var(--star); font-weight: 700; font-size: 18px; }
+.rating-big small { color: var(--muted); font-weight: 400; font-size: 13px; }
+.detail-desc { color: #4a4a47; }
+.detail-info { display: grid; grid-template-columns: 64px 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 14px; }
+.detail-info dt { color: var(--muted); }
+.detail-info dd { margin: 0; }
+
+.reviews { margin-top: 28px; }
+.reviews h2 { font-size: 19px; border-bottom: 2px solid var(--line); padding-bottom: 8px; }
+
+.review-form {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  display: grid;
+  gap: 10px;
+}
+.form-row { display: flex; gap: 10px; }
+.form-row input { flex: 1; }
+.review-form input, .review-form select, .review-form textarea {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+}
+.review-form textarea { min-height: 70px; resize: vertical; }
+.review-form button {
+  justify-self: end;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.review-form button:hover { background: #d9480f; }
+
+.review-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.review-item { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px 15px; }
+.review-top { display: flex; justify-content: space-between; align-items: center; }
+.review-author { font-weight: 600; }
+.review-stars { color: var(--star); letter-spacing: 1px; }
+.review-content { margin: 6px 0 0; color: #3f3f3c; }
+.review-empty { color: var(--muted); text-align: center; padding: 20px; }
+
+.iw { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.iw a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.site-footer { text-align: center; color: var(--muted); font-size: 13px; padding: 24px; border-top: 1px solid var(--line); }
