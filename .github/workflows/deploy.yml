@@ -1,0 +1,66 @@
+name: Deploy to NCP
+
+# main 에 푸시되면 자동 배포. 단, NCP 시크릿이 설정되기 전에는
+# 안전하게 '건너뜀'(워크플로는 초록불 유지) — precheck 스텝으로 게이트.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  IMAGE: ${{ secrets.NCP_REGISTRY }}/matjip-review
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 시크릿 설정 여부 확인
+        id: precheck
+        run: |
+          if [ -z "${{ secrets.NCP_HOST }}" ] || [ -z "${{ secrets.NCP_REGISTRY }}" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::NCP 시크릿 미설정 — 배포를 건너뜁니다. (docs/decisions/0007 참고)"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.precheck.outputs.configured == 'true'
+
+      - name: NCP Container Registry 로그인
+        if: steps.precheck.outputs.configured == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ secrets.NCP_REGISTRY }}
+          username: ${{ secrets.NCP_ACCESS_KEY }}
+          password: ${{ secrets.NCP_SECRET_KEY }}
+
+      - name: 이미지 빌드 & 푸시
+        if: steps.precheck.outputs.configured == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+
+      - name: NCP Server 에 SSH 배포
+        if: steps.precheck.outputs.configured == 'true'
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.NCP_HOST }}
+          username: ${{ secrets.NCP_SSH_USER }}
+          key: ${{ secrets.NCP_SSH_KEY }}
+          script: |
+            docker login ${{ secrets.NCP_REGISTRY }} -u ${{ secrets.NCP_ACCESS_KEY }} -p ${{ secrets.NCP_SECRET_KEY }}
+            docker pull ${{ env.IMAGE }}:latest
+            docker stop matjip 2>/dev/null || true
+            docker rm matjip 2>/dev/null || true
+            docker run -d --name matjip --restart unless-stopped \
+              -p 80:8000 \
+              -e DATABASE_URL="${{ secrets.DATABASE_URL }}" \
+              -e KAKAO_JS_KEY="${{ secrets.KAKAO_JS_KEY }}" \
+              -e KAKAO_REST_KEY="${{ secrets.KAKAO_REST_KEY }}" \
+              ${{ env.IMAGE }}:latest
+            docker image prune -f

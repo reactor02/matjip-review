@@ -1,0 +1,34 @@
+# 로컬에서 '프로덕션과 같은' 구성(PostgreSQL)으로 돌려보기 위한 컴포즈.
+#   docker compose up --build
+# 실제 NCP 배포에는 쓰지 않는다(그건 GitHub Actions + NCP Server가 담당).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: matjip
+      POSTGRES_PASSWORD: matjip
+      POSTGRES_DB: matjip
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matjip"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://matjip:matjip@db:5432/matjip
+      KAKAO_JS_KEY: ${KAKAO_JS_KEY:-}
+      KAKAO_REST_KEY: ${KAKAO_REST_KEY:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
